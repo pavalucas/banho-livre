@@ -90,9 +90,34 @@ of the analysis.
                   "referencia": "Em frente à Rua Santa Clara",
                   "status": "propria" } ] }
   ```
+  Notes verified against the live source (2026-12-26):
+  - That URL is exactly the city-of-Rio municipality page; every entry is a
+    city beach (Arpoador → Vidigal). No filtering needed. Other regions of the
+    state live on sibling pages — good for future expansion.
+  - Three statuses exist in the source: `propria`, `impropria` and
+    `amostragem-nao-realizada` (sampling not performed) — the last is the
+    gray marker. 18 / 20 / 1 on the current page.
+  - The bulletin date is city-wide (one "Atualizado em" per section). The
+    popup renders that global date; the schema keeps an optional per-point
+    date field for future sources that have one.
 - **Coordinates** live in a separate curated `data/coords.json`, keyed by a
   stable point id the builder designs (must survive reference-text tweaks).
   One-time geocoding pass with human review; community-fixable thereafter.
+- **Matching scraped entries to ids:** `coords.json` stores the point's
+  praia + current known reference text. The matcher tries a normalized exact
+  match (slugified praia + normalized reference), then a fuzzy fallback
+  (normalized edit-distance threshold) so INEA's comma-level edits still map.
+  A matched-by-fuzzy entry is flagged for human confirmation of the new
+  reference text in `coords.json`.
+- **Unmatched entries are never silently dropped and never break the build:**
+  the point ships without a marker, the site shows a small banner ("N ponto(s)
+  aguardando localização") linking to the open issue, and the workflow
+  opens/updates a GitHub issue to geocode it. Same path for a failed scrape
+  (site keeps the last good data with its date).
+- **Translations:** a committed `data/translations.json` (no build-time
+  generation — no API keys). Missing English entries fall back to the original
+  Portuguese reference text until a contributor adds them; adding the EN entry
+  is part of the weekly data PR when new points appear.
 - **On scrape failure / schema change:** the workflow opens a GitHub issue on
   the repo ("manual update needed") with instructions to read INEA's PDF. The
   site keeps showing the last good data with its date — never silently wrong.
@@ -114,11 +139,18 @@ of the analysis.
   shows: beach name, INEA's original reference (both languages), a
   human-readable location hint, status + analysis date.
 - **Beach segments:** one-time digitized GeoJSON (`data/beaches.geojson`)
-  with polylines along each beach, colored by the status of the nearest/owning
-  point. Beach shapes are stable; statuses are re-colored every week from JSON.
+  with **one sub-segment per collection point**, bounded by the point's
+  reference description (e.g. a cross-street). Only sampled sub-segments get
+  the status color; gaps between them render as a neutral dashed line labeled
+  "não amostrado" (not sampled). Beach shapes are stable; statuses are
+  re-colored every week from JSON. Rule of thumb: never paint water quality
+  where INEA made no claim (this is the anti-goal made visual).
 - **List sidebar synced with the map:** filter by status and beach, search;
   clicking a list item centers the map. Mobile-first: on small screens the map
   is the hero and the list is a bottom sheet.
+- **"Minha localização" button** (my call): browser geolocation on tap,
+  centers the map on the visitor — the success story ("visitor opens the site
+  on their phone at the beach") is literal, and the button is cheap.
 - **Header:** "Banho Livre — Balneabilidade das praias do Rio de Janeiro" +
   last-updated date. Footer: INEA + PraiaLimpa credits.
 
