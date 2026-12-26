@@ -1,0 +1,202 @@
+{
+  "cidade": "Rio de Janeiro",
+  "atualizadoEm": "2026-12-21",
+  "fonte": "INEA via PraiaLimpa.net",
+  "pontos": [
+    {
+      "praia": "Arpoador",
+      "referencia": "Canto esquerdo da praia",
+      "status": "propria"
+    },
+    {
+      "praia": "Barra da Tijuca",
+      "referencia": "Em frente à Avenida Ayrton Senna",
+      "status": "propria"
+    },
+    {
+      "praia": "Barra da Tijuca",
+      "referencia": "Em frente ao Riviera Country Club",
+      "status": "propria"
+    },
+    {
+      "praia": "Barra da Tijuca",
+      "referencia": "Em frente ao 2º GMAR (Bombeiros)",
+      "status": "impropria"
+    },
+    {
+      "praia": "Barra da Tijuca",
+      "referencia": "Quebra-Mar - Em frente à Rua Sargento João de Faria",
+      "status": "impropria"
+    },
+    {
+      "praia": "Barra de Guaratiba",
+      "referencia": "Em frente à Escola Ana Neri",
+      "status": "impropria"
+    },
+    {
+      "praia": "Botafogo",
+      "referencia": "Em frente à Rua Marquês de Olinda",
+      "status": "impropria"
+    },
+    {
+      "praia": "Botafogo",
+      "referencia": "Em frente à comporta de Botafogo",
+      "status": "impropria"
+    },
+    {
+      "praia": "Copacabana",
+      "referencia": "Em frente à Rua Francisco Otaviano",
+      "status": "impropria"
+    },
+    {
+      "praia": "Copacabana",
+      "referencia": "Em frente à Rua Souza Lima",
+      "status": "propria"
+    },
+    {
+      "praia": "Copacabana",
+      "referencia": "Em frente à Rua Santa Clara",
+      "status": "propria"
+    },
+    {
+      "praia": "Copacabana",
+      "referencia": "Em frente à Rua República do Peru",
+      "status": "propria"
+    },
+    {
+      "praia": "Diabo",
+      "referencia": "Centro da praia",
+      "status": "propria"
+    },
+    {
+      "praia": "Flamengo",
+      "referencia": "Foz do rio Carioca",
+      "status": "impropria"
+    },
+    {
+      "praia": "Flamengo",
+      "referencia": "Em frente à Rua Corrêa Dutra",
+      "status": "impropria"
+    },
+    {
+      "praia": "Glória",
+      "referencia": "Ao lado da Marina da Glória",
+      "status": "impropria"
+    },
+    {
+      "praia": "Grumari",
+      "referencia": "Canto direito da praia",
+      "status": "impropria"
+    },
+    {
+      "praia": "Grumari",
+      "referencia": "Centro da praia",
+      "status": "propria"
+    },
+    {
+      "praia": "Ipanema",
+      "referencia": "Em frente à Rua Paul Redefern",
+      "status": "impropria"
+    },
+    {
+      "praia": "Ipanema",
+      "referencia": "Em frente à Rua Garcia D'Ávila",
+      "status": "impropria"
+    },
+    {
+      "praia": "Ipanema",
+      "referencia": "Em frente à Rua Joana Angélica",
+      "status": "impropria"
+    },
+    {
+      "praia": "Joatinga",
+      "referencia": "Centro da praia",
+      "status": "amostragem-nao-realizada"
+    },
+    {
+      "praia": "Leblon",
+      "referencia": "Em frente à Rua Rita Ludolf",
+      "status": "impropria"
+    },
+    {
+      "praia": "Leblon",
+      "referencia": "Em frente à Rua Bartolomeu Mitre",
+      "status": "impropria"
+    },
+    {
+      "praia": "Leblon",
+      "referencia": "Em frente à Rua Afrânio de Melo Franco",
+      "status": "impropria"
+    },
+    {
+      "praia": "Leme",
+      "referencia": "Em frente à Rua Aurelino Leal",
+      "status": "propria"
+    },
+    {
+      "praia": "Pepino",
+      "referencia": "Em frente à Avenida Princesa Diana de Galles",
+      "status": "impropria"
+    },
+    {
+      "praia": "Pontal de Sernambetiba",
+      "referencia": "Em frente ao canal de Sernambetiba",
+      "status": "propria"
+    },
+    {
+      "praia": "Pontal de Sernambetiba",
+      "referencia": "Em frente ao nº 6.287 da Estrada do Pontal",
+      "status": "propria"
+    },
+    {
+      "praia": "Prainha",
+      "referencia": "Centro da praia",
+      "status": "propria"
+    },
+    {
+      "praia": "Recreio",
+      "referencia": "Em frente à Rua Manuel Jorge Lydia",
+      "status": "propria"
+    },
+    {
+      "praia": "Recreio",
+      "referencia": "Canto direito da Reserva Biológica de Marapendi",
+      "status": "propria"
+    },
+    {
+      "praia": "Recreio",
+      "referencia": "Canto esquerdo da Reserva Biológica de Marapendi",
+      "status": "propria"
+    },
+    {
+      "praia": "Recreio",
+      "referencia": "Em frente ao salão de eventos",
+      "status": "propria"
+    },
+    {
+      "praia": "São Conrado",
+      "referencia": "Em frente ao nº 220 da Avenida Prefeito Mendes de Morais",
+      "status": "impropria"
+    },
+    {
+      "praia": "São Conrado",
+      "referencia": "Canto esquerdo da praia, próximo ao costão rochoso",
+      "status": "impropria"
+    },
+    {
+      "praia": "Urca",
+      "referencia": "Centro da praia",
+      "status": "impropria"
+    },
+    {
+      "praia": "Vermelha",
+      "referencia": "Centro da praia",
+      "status": "propria"
+    },
+    {
+      "praia": "Vidigal",
+      "referencia": "Centro da praia",
+      "status": "propria"
+    }
+  ]
+}

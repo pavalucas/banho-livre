@@ -10,7 +10,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "test": "vitest run"
+    "test": "vitest run",
+    "update-data": "tsx scripts/update-data.ts"
   },
   "dependencies": {
     "astro": "^5.18.2"
