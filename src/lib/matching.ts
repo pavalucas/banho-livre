@@ -1,4 +1,5 @@
 import type { Bulletin, CoordsFile, JoinResult, Marker } from './types';
+import type { CoordsPoint } from './types';
 
 /** lowercase, strip diacritics (NFD), collapse whitespace */
 export function normalize(s: string): string {
@@ -50,40 +51,54 @@ export function joinBulletin(bulletin: Bulletin, coords: CoordsFile): JoinResult
 
   const markers: Marker[] = [];
   const unmatched: Bulletin['pontos'] = [];
+  const fuzzyCandidates: { ponto: Bulletin['pontos'][number]; byPraia: Map<string, { index: number; used: boolean }[]> }[] = [];
 
+  // pass 1: exact matches for every entry (an early fuzzy entry can't steal a later exact match)
+  const pending: { ponto: Bulletin['pontos'][number]; refKey: string; praiaKey: string }[] = [];
   for (const ponto of bulletin.pontos) {
     const praiaKey = normalize(ponto.praia);
     const refKey = normalize(ponto.referencia);
     const candidates = byPraia.get(praiaKey) ?? [];
-
-    let hit = candidates.find((c) => !c.used && normalize(coords.points[c.index].referencia) === refKey);
-    let matchedBy: Marker['matchedBy'] = 'exact';
-
-    if (!hit) {
-      const best = candidates
-        .filter((c) => !c.used)
-        .map((c) => ({ c, sim: similarity(normalize(coords.points[c.index].referencia), refKey) }))
-        .sort((x, y) => y.sim - x.sim)[0];
-      if (best && best.sim >= FUZZY_THRESHOLD) hit = best.c;
-      matchedBy = 'fuzzy';
-    }
-
+    const hit = candidates.find((c) => !c.used && normalize(coords.points[c.index].referencia) === refKey);
     if (hit) {
       hit.used = true;
-      const cp = coords.points[hit.index];
-      markers.push({
-        id: cp.id,
-        praia: ponto.praia,
-        referencia: ponto.referencia,
-        status: ponto.status,
-        lat: cp.lat,
-        lng: cp.lng,
-        matchedBy,
-      });
+      pushMarker(markers, coords.points[hit.index], ponto, 'exact');
+    } else {
+      pending.push({ ponto, refKey, praiaKey });
+    }
+  }
+
+  // pass 2: fuzzy for the leftovers
+  for (const { ponto, refKey, praiaKey } of pending) {
+    const candidates = byPraia.get(praiaKey) ?? [];
+    const best = candidates
+      .filter((c) => !c.used)
+      .map((c) => ({ c, sim: similarity(normalize(coords.points[c.index].referencia), refKey) }))
+      .sort((x, y) => y.sim - x.sim)[0];
+    if (best && best.sim >= FUZZY_THRESHOLD) {
+      best.c.used = true;
+      pushMarker(markers, coords.points[best.c.index], ponto, 'fuzzy');
     } else {
       unmatched.push(ponto);
     }
   }
 
   return { markers, unmatched };
+}
+
+function pushMarker(
+  markers: Marker[],
+  cp: CoordsPoint,
+  ponto: Bulletin['pontos'][number],
+  matchedBy: Marker['matchedBy'],
+): void {
+  markers.push({
+    id: cp.id,
+    praia: ponto.praia,
+    referencia: ponto.referencia,
+    status: ponto.status,
+    lat: cp.lat,
+    lng: cp.lng,
+    matchedBy,
+  });
 }

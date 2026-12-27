@@ -57,6 +57,21 @@ describe('joinBulletin', () => {
     expect(r.unmatched[0].referencia).toBe('Em frente à Rua Santa Clara!');
   });
 
+  it('exact pass runs first: an early fuzzy entry cannot steal a later exact match (I3)', () => {
+    // "Rua Santa Clara X" would fuzzy-match santa-clara coords, but the TRUE exact match comes after it
+    const r = joinBulletin(
+      bulletin([
+        { praia: 'Copacabana', referencia: 'Em frente à Rua Santa Clara X', status: 'propria' }, // fuzzy candidate
+        { praia: 'Copacabana', referencia: 'Em frente à Rua Santa Clara', status: 'impropria' }, // exact, comes later
+      ]),
+      coords,
+    );
+    const exact = r.markers.find((m) => m.matchedBy === 'exact');
+    expect(exact?.referencia).toBe('Em frente à Rua Santa Clara');
+    expect(r.markers.find((m) => m.referencia === 'Em frente à Rua Santa Clara X')).toBeUndefined();
+    expect(r.unmatched.map((u) => u.referencia)).toContain('Em frente à Rua Santa Clara X');
+  });
+
   it('returns unmatched entries with their original fields', () => {
     const r = joinBulletin(bulletin([{ praia: 'Vidigal', referencia: 'Ponto novo', status: 'impropria' }]), coords);
     expect(r.unmatched).toEqual([{ praia: 'Vidigal', referencia: 'Ponto novo', status: 'impropria' }]);
