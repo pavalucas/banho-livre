@@ -40,6 +40,8 @@ Scripts úteis: `npm run update-data` (re-scrapes o boletim), `npm run check-dat
 
 MIT — veja [LICENSE](LICENSE). Dados por [INEA](https://inea.rj.gov.br/ar-agua-e-solo/balneabilidade-das-praias); republicação via [PraiaLimpa.net](https://praialimpa.net/); mapa por [MapLibre](https://maplibre.org/) + tiles CARTO/OpenStreetMap.
 
+Se o site te ajudou a escolher a praia, considere [pagar um café ☕](https://buymeacoffee.com/pavalucas) — ajuda a manter o projeto no ar.
+
 ---
 
 ## English (short)
