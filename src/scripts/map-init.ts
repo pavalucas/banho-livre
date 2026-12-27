@@ -10,6 +10,7 @@ import coordsJson from '../../data/coords.json';
 import { joinBulletin } from '../lib/matching';
 import { popupHtml, STATUS_COLORS } from '../lib/popup';
 import type { Bulletin, CoordsFile } from '../lib/types';
+import beachesRaw from '../../data/beaches.geojson?raw';
 
 const bulletin = bulletinJson as Bulletin;
 const coords = coordsJson as CoordsFile;
@@ -40,6 +41,28 @@ export function initMap(basemapStyle: string): maplibregl.Map {
         .setPopup(new maplibregl.Popup({ offset: 16 }).setHTML(popupHtml(m, boot.lang, boot.atualizadoEm)))
         .addTo(map);
     }
+    // beach sub-segments: colored where sampled (by the owning point's status),
+    // neutral dashed where not sampled — never paint quality INEA didn't claim
+    const statusColorById = new Map(markers.map((m) => [m.id, STATUS_COLORS[m.status]]));
+    const matchExpr: unknown[] = ['match', ['get', 'pontoId']];
+    for (const [id, color] of statusColorById) matchExpr.push(id, color);
+    matchExpr.push('#9ca3af');
+    map.addSource('beach-segments', { type: 'geojson', data: JSON.parse(beachesRaw) as GeoJSON.FeatureCollection });
+    map.addLayer({
+      id: 'beach-segments-owned',
+      type: 'line',
+      source: 'beach-segments',
+      filter: ['has', 'pontoId'],
+      paint: { 'line-color': matchExpr, 'line-width': 4, 'line-opacity': 0.8 },
+    });
+    map.addLayer({
+      id: 'beach-segments-gap',
+      type: 'line',
+      source: 'beach-segments',
+      filter: ['has', 'gap'],
+      paint: { 'line-color': '#9ca3af', 'line-width': 4, 'line-opacity': 0.7, 'line-dasharray': [2, 3] },
+    });
+
     // map registry for the sidebar and other UI scripts (Task 9)
     (window as unknown as Record<string, unknown>).__banholivre = {
       markers,
