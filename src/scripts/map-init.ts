@@ -84,6 +84,9 @@ export function initMap(basemapStyle: string): maplibregl.Map {
           else marker.remove();
         }
       },
+      locateTo(lat: number, lng: number) {
+        map.flyTo({ center: [lng, lat], zoom: 15 });
+      },
     };
     document.dispatchEvent(new CustomEvent('banholivre:map-ready'));
   });

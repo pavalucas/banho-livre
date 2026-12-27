@@ -1,0 +1,43 @@
+---
+// floating controls over the map: locate button + optional denial toast
+import { ui, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = ui[lang];
+---
+
+<div id="bl-controls">
+  <button id="bl-locate" title={t.locate} aria-label={t.locate}>◎ {t.locate}</button>
+</div>
+<div id="bl-toast" hidden></div>
+
+<script>
+  import { ui } from '../i18n/ui';
+
+  const toast = document.getElementById('bl-toast') as HTMLElement;
+  const lang: 'pt' | 'en' = document.documentElement.lang.startsWith('pt') ? 'pt' : 'en';
+
+  function showToast(msg: string): void {
+    toast.textContent = msg;
+    toast.hidden = false;
+    setTimeout(() => { toast.hidden = true; }, 4000);
+  }
+
+  document.getElementById('bl-locate')?.addEventListener('click', () => {
+    if (!navigator.geolocation) {
+      showToast(ui[lang].locateDenied);
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const registry = (window as unknown as Record<string, { locateTo(lat: number, lng: number): void } | undefined>).__banholivre;
+        registry?.locateTo(pos.coords.latitude, pos.coords.longitude);
+      },
+      () => showToast(ui[lang].locateDenied),
+      { enableHighAccuracy: true, timeout: 10000 },
+    );
+  });
+</script>

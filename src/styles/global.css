@@ -23,6 +23,53 @@ main {
   position: relative;
 }
 
+#map-wrap {
+  flex: 1;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+#banner-slot .banner {
+  display: block;
+  padding: 6px 12px;
+  background: #fef3c7;
+  color: #92400e;
+  font-size: 13px;
+  text-decoration: none;
+  border-bottom: 1px solid #fde68a;
+}
+
+#bl-controls {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 8;
+}
+
+#bl-locate {
+  padding: 6px 10px;
+  font-size: 13px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  background: #fff;
+  cursor: pointer;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+}
+
+#bl-toast {
+  position: absolute;
+  top: 48px;
+  left: 10px;
+  z-index: 8;
+  padding: 8px 12px;
+  background: #111827;
+  color: #fff;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
 #bl-sidebar {
   width: 320px;
   flex-shrink: 0;

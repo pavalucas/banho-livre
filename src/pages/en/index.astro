@@ -4,10 +4,17 @@ import { resolve } from 'node:path';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
 import Sidebar from '../../components/Sidebar.astro';
+import MapControls from '../../components/MapControls.astro';
 import { ui } from '../../i18n/ui';
+import { joinBulletin } from '../../lib/matching';
+import { bannerText, ISSUES_URL } from '../../lib/banner';
+import type { Bulletin, CoordsFile } from '../../lib/types';
 import '../../styles/global.css';
 
-const bulletin = JSON.parse(readFileSync(resolve('./data/rio-de-janeiro.json'), 'utf-8'));
+const bulletin = JSON.parse(readFileSync(resolve('./data/rio-de-janeiro.json'), 'utf-8')) as Bulletin;
+const coords = JSON.parse(readFileSync(resolve('./data/coords.json'), 'utf-8')) as CoordsFile;
+const { unmatched } = joinBulletin(bulletin, coords);
+const banner = bannerText(unmatched, ui.en);
 const lang = 'en' as const;
 const t = ui[lang];
 ---
@@ -27,8 +34,11 @@ const t = ui[lang];
     <Header lang={lang} />
     <main>
       <Sidebar lang={lang} />
-      <div id="banner-slot"></div>
-      <div id="map"></div>
+      <div id="map-wrap">
+        <div id="banner-slot">{banner && <a class="banner" href={ISSUES_URL} target="_blank" rel="noopener">{banner}</a>}</div>
+        <div id="map"></div>
+        <MapControls lang={lang} />
+      </div>
     </main>
     <Footer lang={lang} atualizadoEm={bulletin.atualizadoEm as string} />
     <script>
