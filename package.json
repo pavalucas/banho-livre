@@ -12,7 +12,8 @@
     "astro": "astro",
     "test": "vitest run",
     "update-data": "tsx scripts/update-data.ts",
-    "check-data": "tsx scripts/check-data.ts"
+    "check-data": "tsx scripts/check-data.ts",
+    "geocode": "tsx scripts/geocode.ts"
   },
   "dependencies": {
     "astro": "^5.18.2"
