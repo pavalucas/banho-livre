@@ -3,10 +3,11 @@ import { ui, type Lang } from '../i18n/ui';
 
 interface Props {
   lang: Lang;
+  base: string;
 }
-const { lang } = Astro.props;
+const { lang, base } = Astro.props;
 const other: Lang = lang === 'pt' ? 'en' : 'pt';
-const otherHref = lang === 'pt' ? '/en/' : '/';
+const otherHref = lang === 'pt' ? `${base}/en/` : `${base}/`;
 ---
 
 <header>
@@ -15,9 +16,9 @@ const otherHref = lang === 'pt' ? '/en/' : '/';
     <p>{ui[lang].subtitle}</p>
   </div>
   <nav aria-label="Idioma / Language">
-    <a href="/" hreflang="pt" class={lang === 'pt' ? 'active' : ''} data-lang="pt">PT</a>
+    <a href={`${base}/`} hreflang="pt" class={lang === 'pt' ? 'active' : ''} data-lang="pt">PT</a>
     <span aria-hidden="true">|</span>
-    <a href="/en/" hreflang="en" class={lang === 'en' ? 'active' : ''} data-lang="en">EN</a>
+    <a href={`${base}/en/`} hreflang="en" class={lang === 'en' ? 'active' : ''} data-lang="en">EN</a>
   </nav>
 </header>
 

@@ -15,6 +15,7 @@ const bulletin = JSON.parse(readFileSync(resolve('./data/rio-de-janeiro.json'), 
 const coords = JSON.parse(readFileSync(resolve('./data/coords.json'), 'utf-8')) as CoordsFile;
 const { unmatched } = joinBulletin(bulletin, coords);
 const banner = bannerText(unmatched, ui.en);
+const base = import.meta.env.BASE_URL;
 const lang = 'en' as const;
 const t = ui[lang];
 ---
@@ -26,12 +27,12 @@ const t = ui[lang];
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{t.title}</title>
     <meta name="description" content={t.description} />
-    <link rel="alternate" hreflang="pt" href="/" />
-    <link rel="alternate" hreflang="en" href="/en/" />
-    <link rel="alternate" hreflang="x-default" href="/" />
+    <link rel="alternate" hreflang="pt" href={`${base}/`} />
+    <link rel="alternate" hreflang="en" href={`${base}/en/`} />
+    <link rel="alternate" hreflang="x-default" href={`${base}/`} />
   </head>
   <body>
-    <Header lang={lang} />
+    <Header lang={lang} base={base} />
     <main>
       <Sidebar lang={lang} />
       <div id="map-wrap">
