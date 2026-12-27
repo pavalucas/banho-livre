@@ -1,4 +1,4 @@
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseBulletin } from '../src/lib/scraper';
@@ -18,6 +18,18 @@ async function main(): Promise<void> {
     await mkdir(dirname(OUT), { recursive: true });
     await writeFile(OUT, JSON.stringify(bulletin, null, 2) + '\n', 'utf-8');
     console.log(`ok: ${bulletin.pontos.length} pontos, boletim ${bulletin.atualizadoEm}`);
+    // untranslated references: print as TODO list (never fails — EN falls back to pt)
+    try {
+      const coordsRaw = await readFile(new URL('../data/coords.json', import.meta.url), 'utf-8').catch(() => '[]');
+      const coordsIds = (JSON.parse(coordsRaw) as { points: { id: string }[] }).points.map((p) => p.id);
+      const translationsRaw = await readFile(new URL('../data/translations.json', import.meta.url), 'utf-8').catch(() => '{}');
+      const translations = JSON.parse(translationsRaw) as Record<string, string>;
+      const missing = coordsIds.filter((id) => !translations[id]);
+      for (const id of missing) console.log(`TODO: ${id}`);
+      if (missing.length > 0) console.log(`(${missing.length} referência(s) sem tradução EN — fallback: texto em português)`);
+    } catch {
+      console.log('(TODO check skipped: translation/coords files unavailable)');
+    }
   } catch (err) {
     console.error(`update-data failed: ${err instanceof Error ? err.message : String(err)}`);
     process.exit(1);

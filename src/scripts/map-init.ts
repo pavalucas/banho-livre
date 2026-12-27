@@ -11,6 +11,7 @@ import { joinBulletin } from '../lib/matching';
 import { popupHtml, STATUS_COLORS } from '../lib/popup';
 import type { Bulletin, CoordsFile } from '../lib/types';
 import beachesRaw from '../../data/beaches.geojson?raw';
+import translationsJson from '../../data/translations.json';
 
 const bulletin = bulletinJson as Bulletin;
 const coords = coordsJson as CoordsFile;
@@ -41,7 +42,7 @@ export function initMap(basemapStyle: string): maplibregl.Map {
         m.id,
         new maplibregl.Marker({ element: el })
           .setLngLat([m.lng, m.lat])
-          .setPopup(new maplibregl.Popup({ offset: 16 }).setHTML(popupHtml(m, boot.lang, boot.atualizadoEm)))
+          .setPopup(new maplibregl.Popup({ offset: 16 }).setHTML(popupHtml(m, boot.lang, boot.atualizadoEm, translationsJson)))
           .addTo(map),
       );
     }

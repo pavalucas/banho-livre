@@ -1,4 +1,5 @@
 import { ui, type Lang } from '../i18n/ui';
+import { refText, type Translations } from './i18n-references';
 import type { Marker } from './types';
 
 export const STATUS_COLORS: Record<Marker['status'], string> = {
@@ -18,12 +19,12 @@ export function formatDateBR(iso: string): string {
   return `${d}/${m}/${y}`;
 }
 
-export function popupHtml(m: Marker, lang: Lang, atualizadoEm: string): string {
+export function popupHtml(m: Marker, lang: Lang, atualizadoEm: string, translations: Translations = {}): string {
   const t = ui[lang];
   const color = STATUS_COLORS[m.status];
   return `
     <b>${m.praia}</b><br/>
-    <span class="popup-ref">${t.popupRef}: ${m.referencia}</span><br/>
+    <span class="popup-ref">${t.popupRef}: ${refText(m, lang, translations)}</span><br/>
     ${t.popupStatus}: <b style="color:${color}">${statusLabel(m.status, lang)}</b>
     · ${t.popupDate}: ${formatDateBR(atualizadoEm)}
   `;
