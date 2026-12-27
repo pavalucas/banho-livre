@@ -1,0 +1,24 @@
+---
+import { ui, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = ui[lang];
+const dataUi = JSON.stringify({
+  noResults: t.noResults,
+});
+---
+
+<aside id="bl-sidebar" data-ui={dataUi}>
+  <input id="bl-search" type="search" placeholder={t.search} autocomplete="off" />
+  <div id="bl-filters" role="group" aria-label={t.filterAll}>
+    <button data-status="todos" class="active"><span class="dot" style="background:#334155"></span>{t.filterAll}</button>
+    <button data-status="propria"><span class="dot" style="background:#16a34a"></span>{t.statusPropria}</button>
+    <button data-status="impropria"><span class="dot" style="background:#dc2626"></span>{t.statusImpropria}</button>
+    <button data-status="amostragem-nao-realizada"><span class="dot" style="background:#9ca3af"></span>{t.statusNa}</button>
+  </div>
+  <div id="bl-list" aria-label={t.listTitle}></div>
+  <script type="application/json" id="bl-i18n" set:html={dataUi}></script>
+</aside>

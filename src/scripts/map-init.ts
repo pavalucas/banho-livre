@@ -22,6 +22,7 @@ interface Boot {
 export function initMap(basemapStyle: string): maplibregl.Map {
   const { markers } = joinBulletin(bulletin, coords);
   const boot = { lang: document.documentElement.lang.startsWith('pt') ? ('pt' as const) : ('en' as const), atualizadoEm: bulletin.atualizadoEm };
+  const markerObjs = new Map<string, maplibregl.Marker>();
 
   const map = new maplibregl.Map({
     container: 'map',
@@ -36,10 +37,13 @@ export function initMap(basemapStyle: string): maplibregl.Map {
       const el = document.createElement('div');
       el.className = 'bl-marker';
       el.style.background = STATUS_COLORS[m.status];
-      new maplibregl.Marker({ element: el })
-        .setLngLat([m.lng, m.lat])
-        .setPopup(new maplibregl.Popup({ offset: 16 }).setHTML(popupHtml(m, boot.lang, boot.atualizadoEm)))
-        .addTo(map);
+      markerObjs.set(
+        m.id,
+        new maplibregl.Marker({ element: el })
+          .setLngLat([m.lng, m.lat])
+          .setPopup(new maplibregl.Popup({ offset: 16 }).setHTML(popupHtml(m, boot.lang, boot.atualizadoEm)))
+          .addTo(map),
+      );
     }
     // beach sub-segments: colored where sampled (by the owning point's status),
     // neutral dashed where not sampled — never paint quality INEA didn't claim
@@ -63,13 +67,22 @@ export function initMap(basemapStyle: string): maplibregl.Map {
       paint: { 'line-color': '#9ca3af', 'line-width': 4, 'line-opacity': 0.7, 'line-dasharray': [2, 3] },
     });
 
-    // map registry for the sidebar and other UI scripts (Task 9)
+    // map registry for the sidebar and other UI scripts (no direct DOM coupling)
     (window as unknown as Record<string, unknown>).__banholivre = {
       markers,
       focusMarker(id: string) {
         const m = markers.find((x) => x.id === id);
         if (!m) return;
-        map.flyTo({ center: [m.lng, m.lat], zoom: 15 });
+        map.flyTo({ center: [m.lng, m.lat], zoom: Math.max(map.getZoom(), 14) });
+      },
+      openPopup(id: string) {
+        markerObjs.get(id)?.togglePopup();
+      },
+      applyFilter(visible: Set<string>) {
+        for (const [id, marker] of markerObjs) {
+          if (visible.has(id)) marker.addTo(map);
+          else marker.remove();
+        }
       },
     };
     document.dispatchEvent(new CustomEvent('banholivre:map-ready'));
