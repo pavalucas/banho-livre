@@ -1,4 +1,5 @@
 import { ui, type Lang } from '../i18n/ui';
+import { escapeHtml } from './escape';
 import { refText, type Translations } from './i18n-references';
 import type { Marker } from './types';
 
@@ -23,8 +24,8 @@ export function popupHtml(m: Marker, lang: Lang, atualizadoEm: string, translati
   const t = ui[lang];
   const color = STATUS_COLORS[m.status];
   return `
-    <b>${m.praia}</b><br/>
-    <span class="popup-ref">${t.popupRef}: ${refText(m, lang, translations)}</span><br/>
+    <b>${escapeHtml(m.praia)}</b><br/>
+    <span class="popup-ref">${t.popupRef}: ${escapeHtml(refText(m, lang, translations))}</span><br/>
     ${t.popupStatus}: <b style="color:${color}">${statusLabel(m.status, lang)}</b>
     · ${t.popupDate}: ${formatDateBR(atualizadoEm)}
   `;

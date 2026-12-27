@@ -1,4 +1,5 @@
 import { filterMarkers, type FilterOpts } from '../lib/filters';
+import { escapeHtml } from '../lib/escape';
 import { refText } from '../lib/i18n-references';
 import translationsJson from '../../data/translations.json';
 import { STATUS_COLORS, statusLabel } from '../lib/popup';
@@ -51,7 +52,7 @@ function render(): void {
       btn.className = 'bl-item';
       btn.dataset.pointId = m.id;
       btn.innerHTML = `<span class="dot" style="background:${STATUS_COLORS[m.status]}"></span>
-        <span><b>${statusLabel(m.status, lang)}</b> ${refText(m, lang, translationsJson)}</span>`;
+        <span><b>${escapeHtml(statusLabel(m.status, lang))}</b> ${escapeHtml(refText(m, lang, translationsJson))}</span>`;
       btn.addEventListener('click', () => {
         reg().focusMarker(m.id);
         reg().openPopup(m.id);
