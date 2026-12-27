@@ -57,76 +57,62 @@ async function overpass(query: string): Promise<{ elements: unknown[] }> {
   throw new Error('Overpass failed after retries');
 }
 
-async function fetchBeaches(): Promise<Record<string, Coord[]>> {
+/** PCA direction of the shoreline nodes, in degree space (per praia, fallback east-west) */
+async function fetchShoreDirections(): Promise<Record<string, { lng: number; lat: number }>> {
   const names = Object.values(BEACH_ALIASES).flat().join('|');
   const q = `[out:json][timeout:90];nwr["natural"="beach"]["name"~"${names}"]${BBOX};out geom;`;
   const json = await overpass(q) as {
     elements: { tags?: Record<string, string>; geometry?: Coord[]; members?: { geometry?: Coord[] }[] }[];
   };
-  const beaches: Record<string, Coord[]> = {};
+  const dirs: Record<string, { lng: number; lat: number }> = {};
   for (const el of json.elements) {
     const name = el.tags?.name ?? '';
     const praiaKey = Object.entries(BEACH_ALIASES).find(([, aliases]) =>
       aliases.some((a) => name.toLowerCase().includes(a.toLowerCase())),
     )?.[0];
-    if (!praiaKey || beaches[praiaKey]) continue;
+    if (!praiaKey || dirs[praiaKey]) continue;
     const coords: Coord[] = [
       ...(el.geometry ?? []),
       ...(el.members ?? []).flatMap((m) => m.geometry ?? []),
     ].filter((c) => c.lat !== undefined && c.lon !== undefined);
-    if (coords.length >= 2) beaches[praiaKey] = coords;
-    console.log(`beach: ${name} → ${praiaKey} (${coords.length} nodes)`);
-  }
-  return beaches;
-}
+    if (coords.length < 8) continue;
 
-function nearestShoreIndex(node: Coord, shore: Coord[]): number {
-  let best = 0;
-  let bestD = Infinity;
-  for (let i = 0; i < shore.length; i++) {
-    const d = Math.hypot(shore[i].lat - node.lat, shore[i].lon - node.lon);
-    if (d < bestD) { bestD = d; best = i; }
-  }
-  return best;
-}
-
-function toLngLat(nodes: Coord[]): number[][] {
-  return nodes.map((n) => [n.lon, n.lat]);
-}
-
-/** drop boundary jumps: keep the longest run of consecutive nodes closer than ~800m */
-function trimJumps(nodes: Coord[]): Coord[] {
-  const MAX_EDGE = 0.008; // degrees
-  let bestStart = 0;
-  let bestLen = 0;
-  let start = 0;
-  for (let i = 1; i <= nodes.length; i++) {
-    const jump = i === nodes.length
-      || Math.hypot(nodes[i].lat - nodes[i - 1].lat, nodes[i].lon - nodes[i - 1].lon) > MAX_EDGE;
-    if (jump) {
-      const len = i - start;
-      if (len > bestLen) { bestLen = len; bestStart = start; }
-      start = i;
+    // local metric projection, then PCA
+    const meanLat = coords.reduce((s, c) => s + c.lat, 0) / coords.length;
+    const kx = 111_320 * Math.cos((meanLat * Math.PI) / 180);
+    const ky = 110_540;
+    let sxx = 0, syy = 0, sxy = 0;
+    for (const c of coords) {
+      const x = (c.lon - (coords.reduce((s, c2) => s + c2.lon, 0) / coords.length)) * kx;
+      const y = (c.lat - meanLat) * ky;
+      sxx += x * x; syy += y * y; sxy += x * y;
     }
+    const theta = 0.5 * Math.atan2(2 * sxy, sxx - syy);
+    const dx = Math.cos(theta) / kx;
+    const dy = Math.sin(theta) / ky;
+    const norm = Math.hypot(dx, dy);
+    dirs[praiaKey] = { lng: dx / norm, lat: dy / norm };
+    console.log(`dir: ${name} → ${praiaKey} (${coords.length} nodes)`);
   }
-  return nodes.slice(bestStart, bestStart + bestLen);
+  return dirs;
 }
 
-/** keep vertices sparse: at most ~12 per segment */
-function downsample(nodes: Coord[], max = 12): Coord[] {
-  if (nodes.length <= max) return nodes;
-  const step = Math.max(1, Math.floor(nodes.length / max));
-  const out: Coord[] = [];
-  for (let i = 0; i < nodes.length; i += step) out.push(nodes[i]);
-  if (out[out.length - 1] !== nodes[nodes.length - 1]) out.push(nodes[nodes.length - 1]);
-  return out;
+function midpoint(a: { lat: number; lng: number }, b: { lat: number; lng: number }): { lat: number; lng: number } {
+  return { lat: (a.lat + b.lat) / 2, lng: (a.lng + b.lng) / 2 };
 }
+
+/** segment endpoint: 20% of the way from boundary b toward the point (shrink toward own point) */
+function toward(b: { lat: number; lng: number }, p: { lat: number; lng: number }) {
+  return { lat: b.lat + 0.2 * (p.lat - b.lat), lng: b.lng + 0.2 * (p.lng - b.lng) };
+}
+
+const SHRINK = 0.2;
+const DEFAULT_HALF = 0.003; // ~330m for single-point / zero-spread praias
 
 async function main(): Promise<void> {
   const coords = JSON.parse(await readFile(join(ROOT, 'data', 'coords.json'), 'utf-8')) as CoordsFile;
-  const beaches = await fetchBeaches();
+  const dirs = await fetchShoreDirections();
 
-  // group curated points per praia
   const byPraia = new Map<string, CoordsFile['points']>();
   for (const p of coords.points) {
     if (!byPraia.has(p.praia)) byPraia.set(p.praia, []);
@@ -137,111 +123,73 @@ async function main(): Promise<void> {
     properties: Record<string, unknown>;
     geometry: { type: 'LineString'; coordinates: number[][] };
   }[] = [];
-  const synthetic: string[] = [];
 
   for (const [praia, points] of byPraia) {
-    const shore = beaches[praia];
-    // degenerate polygon or far projections → straight sub-segments per point
-    let projections: { p: CoordsFile['points'][number]; idx: number; dist: number }[] | null = null;
-    if (shore) {
-      projections = points.map((p) => {
-        let idx = 0;
-        let dist = Infinity;
-        for (let i = 0; i < shore.length; i++) {
-          const d = Math.hypot(shore[i].lat - p.lat, shore[i].lon - p.lng);
-          if (d < dist) { dist = d; idx = i; }
-        }
-        return { p, idx, dist };
-      });
-      const bounds: number[] = [0];
-      for (let i = 0; i < projections.length - 1; i++) {
-        const raw = Math.floor((projections[i].idx + projections[i + 1].idx) / 2);
-        bounds.push(Math.max(bounds[bounds.length - 1] + 1, raw)); // strictly monotonic
-      }
-      bounds.push(Math.max(shore.length - 1, bounds[bounds.length - 1] + 1));
-      projections.sort((a, b) => a.idx - b.idx); // intervals follow alongshore order
-      const tooFar = projections.some((pr) => pr.dist > 0.03);
-      if (tooFar) projections = null; // polygon unusable for this praia
-    }
+    const dir = dirs[praia] ?? { lng: 1, lat: 0 };
+    // sort alongshore by projection onto the beach direction
+    const sorted = [...points].sort(
+      (a, b) => (a.lng * dir.lng + a.lat * dir.lat) - (b.lng * dir.lng + b.lat * dir.lat),
+    );
 
-    if (!shore || !projections) {
-      // no usable OSM polygon: straight sub-segments oriented along the point spread
-      synthetic.push(praia);
-      const sorted = [...points].sort((a, b) => a.lng - b.lng);
-      sorted.forEach((p, i) => {
-        const next = sorted[i + 1] ?? sorted[i - 1];
-        const dir = next
-          ? { lng: Math.sign(next.lng - p.lng) || 1, lat: Math.sign(next.lat - p.lat) || 0.35 }
-          : { lng: 1, lat: 0.35 };
-        const half = next ? Math.max(Math.abs(next.lng - p.lng) / 2, 0.002) : 0.003;
+    // zero-spread praias (e.g. duplicated coordinates): default-length stubs around each point
+    const spread = Math.hypot(
+      sorted[sorted.length - 1].lng - sorted[0].lng,
+      sorted[sorted.length - 1].lat - sorted[0].lat,
+    );
+    if (sorted.length === 1 || spread < 0.0005) {
+      for (const p of sorted) {
         features.push({
           properties: { praia, pontoId: p.id },
           geometry: {
             type: 'LineString',
             coordinates: [
-              [p.lng - dir.lng * half, p.lat - dir.lat * half * 0.35],
+              [p.lng - DEFAULT_HALF * dir.lng, p.lat - DEFAULT_HALF * dir.lat],
               [p.lng, p.lat],
-              [p.lng + dir.lng * half, p.lat + dir.lat * half * 0.35],
+              [p.lng + DEFAULT_HALF * dir.lng, p.lat + DEFAULT_HALF * dir.lat],
             ],
           },
         });
-      });
-      continue;
-    }
-
-    // owned intervals between midpoints of consecutive projections, anchored at
-    // the projections themselves; un-sampled beach ends become gap features
-    // (never paint quality INEA didn't claim). Single-point praias own the beach.
-    projections.sort((a, b) => a.idx - b.idx); // intervals follow alongshore order
-
-    if (projections.length === 1) {
-      const nodes = downsample(trimJumps(shore.slice(0, shore.length)));
-      features.push({
-        properties: { praia, pontoId: projections[0].p.id },
-        geometry: { type: 'LineString', coordinates: toLngLat(nodes) },
-      });
-      continue;
-    }
-
-    const bounds: number[] = projections.map((pr) => pr.idx);
-    for (let i = 0; i < projections.length - 1; i++) {
-      bounds[i] = Math.floor((projections[i].idx + projections[i + 1].idx) / 2);
-    }
-
-    for (let i = 0; i < projections.length; i++) {
-      const from = bounds[i];
-      const to = i + 1 < projections.length ? bounds[i + 1] : bounds[i];
-      let nodes = downsample(trimJumps(shore.slice(from, to + 1)));
-      if (nodes.length < 2) {
-        const a = shore[Math.min(from, shore.length - 1)];
-        const b = shore[Math.max(from - 1, 0)];
-        nodes = downsample([b, a]);
       }
-      features.push({
-        properties: { praia, pontoId: projections[i].p.id },
-        geometry: { type: 'LineString', coordinates: toLngLat(nodes) },
-      });
+      continue;
     }
 
-    const firstIdx = projections[0].idx;
-    const lastIdx = projections[projections.length - 1].idx;
-    if (firstIdx > 1) {
-      features.push({
-        properties: { praia, gap: true },
-        geometry: { type: 'LineString', coordinates: toLngLat(downsample(trimJumps(shore.slice(0, firstIdx + 1)))) },
-      });
+    // boundaries: geographic midpoints (extrapolated mirror beyond the ends)
+    const m: { lat: number; lng: number }[] = [];
+    for (let i = 0; i <= sorted.length; i++) {
+      const prev = sorted[Math.max(i - 1, 0)];
+      const next = sorted[Math.min(i, sorted.length - 1)];
+      m.push(midpoint(prev, next)); // i=0 and i=n extrapolate via clamped neighbors
     }
-    if (lastIdx < shore.length - 2) {
+    // NOTE: m[0] uses (p0,p0) → equals p0; mirror instead for the true extrapolation:
+    m[0] = { lat: sorted[0].lat - 0.5 * (sorted[1].lat - sorted[0].lat), lng: sorted[0].lng - 0.5 * (sorted[1].lng - sorted[0].lng) };
+    m[sorted.length] = {
+      lat: sorted[sorted.length - 1].lat + 0.5 * (sorted[sorted.length - 1].lat - sorted[sorted.length - 2].lat),
+      lng: sorted[sorted.length - 1].lng + 0.5 * (sorted[sorted.length - 1].lng - sorted[sorted.length - 2].lng),
+    };
+
+    for (let i = 0; i < sorted.length; i++) {
+      const p = sorted[i];
+      const start = toward(m[i], p);
+      const end = toward(m[i + 1], p);
       features.push({
-        properties: { praia, gap: true },
-        geometry: { type: 'LineString', coordinates: toLngLat(downsample(trimJumps(shore.slice(lastIdx, shore.length)))) },
+        properties: { praia, pontoId: p.id },
+        geometry: { type: 'LineString', coordinates: [[start.lng, start.lat], [p.lng, p.lat], [end.lng, end.lat]] },
       });
+      // dashed gap on the boundary with the next segment (centered on the midpoint)
+      if (i < sorted.length - 1) {
+        const gi = toward(m[i + 1], p);
+        const gj = toward(m[i + 1], sorted[i + 1]);
+        features.push({
+          properties: { praia, gap: true },
+          geometry: { type: 'LineString', coordinates: [[gi.lng, gi.lat], [gj.lng, gj.lat]] },
+        });
+      }
     }
   }
 
   const geojson = { type: 'FeatureCollection', features };
   await writeFile(join(ROOT, 'data', 'beaches.geojson'), JSON.stringify(geojson, null, 1) + '\n', 'utf-8');
-  console.log(`wrote data/beaches.geojson: ${features.length} features` + (synthetic.length ? ` (synthetic for: ${synthetic.join(', ')})` : ''));
+  console.log(`wrote data/beaches.geojson: ${features.length} features`);
 }
 
 main().catch((err) => {
