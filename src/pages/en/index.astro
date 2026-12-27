@@ -1,0 +1,32 @@
+---
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import { ui } from '../../i18n/ui';
+
+const bulletin = JSON.parse(readFileSync(resolve('./data/rio-de-janeiro.json'), 'utf-8'));
+const lang = 'en' as const;
+const t = ui[lang];
+---
+
+<!doctype html>
+<html lang="en-US">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{t.title}</title>
+    <meta name="description" content={t.description} />
+    <link rel="alternate" hreflang="pt" href="/" />
+    <link rel="alternate" hreflang="en" href="/en/" />
+    <link rel="alternate" hreflang="x-default" href="/" />
+  </head>
+  <body>
+    <Header lang={lang} />
+    <main>
+      <div id="banner-slot"></div>
+      <div id="map"></div>
+    </main>
+    <Footer lang={lang} atualizadoEm={bulletin.atualizadoEm as string} />
+  </body>
+</html>

@@ -1,0 +1,21 @@
+---
+import { ui, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  atualizadoEm: string; // ISO YYYY-MM-DD
+}
+const { lang, atualizadoEm } = Astro.props;
+const [y, m, d] = atualizadoEm.split('-');
+const dataBR = `${d}/${m}/${y}`;
+---
+
+<footer>
+  <span>{ui[lang].updated} {dataBR}</span>
+  <span>
+    {ui[lang].credits.replace('INEA', '').replace('PraiaLimpa.net', '').trim()}
+    <a href="https://inea.rj.gov.br/ar-agua-e-solo/balneabilidade-das-praias" target="_blank" rel="noopener">INEA</a>
+    ·
+    <a href="https://praialimpa.net/rio-de-janeiro/" target="_blank" rel="noopener">PraiaLimpa.net</a>
+  </span>
+</footer>

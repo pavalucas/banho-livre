@@ -1,0 +1,31 @@
+---
+import { ui, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const other: Lang = lang === 'pt' ? 'en' : 'pt';
+const otherHref = lang === 'pt' ? '/en/' : '/';
+---
+
+<header>
+  <div class="brand">
+    <h1>🌊 Banho Livre</h1>
+    <p>{ui[lang].subtitle}</p>
+  </div>
+  <nav aria-label="Idioma / Language">
+    <a href="/" hreflang="pt" class={lang === 'pt' ? 'active' : ''} data-lang="pt">PT</a>
+    <span aria-hidden="true">|</span>
+    <a href="/en/" hreflang="en" class={lang === 'en' ? 'active' : ''} data-lang="en">EN</a>
+  </nav>
+</header>
+
+<script>
+  // remember the visitor's language choice
+  document.querySelectorAll('nav a[data-lang]').forEach((a) => {
+    a.addEventListener('click', () => {
+      localStorage.setItem('banholivre-lang', (a as HTMLElement).dataset.lang ?? 'pt');
+    });
+  });
+</script>
