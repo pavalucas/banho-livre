@@ -16,7 +16,8 @@
     "geocode": "tsx scripts/geocode.ts"
   },
   "dependencies": {
-    "astro": "^5.18.2"
+    "astro": "^5.18.2",
+    "maplibre-gl": "^6.23.1"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

@@ -4,6 +4,7 @@ import { resolve } from 'node:path';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
 import { ui } from '../../i18n/ui';
+import '../../styles/global.css';
 
 const bulletin = JSON.parse(readFileSync(resolve('./data/rio-de-janeiro.json'), 'utf-8'));
 const lang = 'en' as const;
@@ -28,5 +29,9 @@ const t = ui[lang];
       <div id="map"></div>
     </main>
     <Footer lang={lang} atualizadoEm={bulletin.atualizadoEm as string} />
+    <script>
+      import { initMap } from '../../scripts/map-init';
+      initMap('https://basemaps.cartocdn.com/gl/positron-gl-style/style.json');
+    </script>
   </body>
 </html>
