@@ -1,0 +1,26 @@
+name: "Localização errada"
+description: "Um marcador está no lugar errado no mapa"
+labels: ["coords"]
+body:
+  - type: markdown
+    attributes:
+      value: "As coordenadas são curadas à mão — a sua correção vale um PR direto em `data/coords.json` se você preferir. Veja CONTRIBUTING.md."
+  - type: input
+    id: ponto
+    attributes:
+      label: Ponto
+      description: "Praia e referência, como aparecem no site (ex.: Copacabana — Em frente à Rua Santa Clara)"
+    validations:
+      required: true
+  - type: textarea
+    id: correto
+    attributes:
+      label: Onde deveria estar
+      description: "Coordenada (lat, lng), endereço ou referência visual do lugar certo"
+    validations:
+      required: true
+  - type: input
+    id: referencia
+    attributes:
+      label: Link de referência (opcional)
+      description: "Google Maps, OSM, foto…"

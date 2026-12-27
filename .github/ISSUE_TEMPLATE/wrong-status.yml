@@ -1,0 +1,31 @@
+name: "Status errado"
+description: "O site mostra uma situação diferente do boletim do INEA"
+labels: ["data"]
+body:
+  - type: markdown
+    attributes:
+      value: "A fonte da verdade é o boletim do INEA. Se o boletim diz X e o site mostra Y, é erro nosso — reporte abaixo. Se o site está certo e você discorda do INEA, esse site não é o lugar. 🙂"
+  - type: input
+    id: ponto
+    attributes:
+      label: Ponto
+      description: "Praia e referência, como aparecem no site"
+    validations:
+      required: true
+  - type: input
+    id: esperado
+    attributes:
+      label: O que o boletim diz
+    validations:
+      required: true
+  - type: textarea
+    id: fonte
+    attributes:
+      label: Link do boletim do INEA (ou do PraiaLimpa.net)
+    validations:
+      required: true
+  - type: input
+    id: data
+    attributes:
+      label: Data que você viu o erro
+      description: "Ex.: 27/12/2026"
